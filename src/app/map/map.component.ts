@@ -1,20 +1,38 @@
 import { Component, AfterViewInit } from '@angular/core';
-// import * as data from '../../assets/binsBari.json';
-import * as data from '../../assets/binsAltamura.json';
+import { ApiService } from '../services/api.service';
+import { Marker } from '../models/marker.model';
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.scss'],
 })
+
 export class MapComponent implements AfterViewInit {
+  
+  // Define variables
+  markerData: Marker[] = [];
   map: google.maps.Map | null = null;
+  trashType: String="";
+  currentInfoWindow: any;
+  
 
+  // Constructor
+  constructor(private apiService: ApiService) {}
+
+  // Initialize map only after DOM
   ngAfterViewInit(): void {
-    this.initMap();
+    this.apiService.currentData$.subscribe((data: Marker[]) => {
+      this.markerData = data;
+      this.initMap();
+    });
+    // Carica i dati
+    this.apiService.getBin("674dfa9cad19ca34f8d44358");
   }
-
+  
+  // Initialize map method
   initMap() {
+    // Position method
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -23,7 +41,7 @@ export class MapComponent implements AfterViewInit {
             lng: position.coords.longitude,
           };
 
-          // Inizializza la mappa
+          // Map
           this.map = new google.maps.Map(
             document.getElementById('map') as HTMLElement,
             {
@@ -35,19 +53,22 @@ export class MapComponent implements AfterViewInit {
               fullscreenControl: false,
             }
           );
+          
+          // Add markers
+          this.addMarkers();
 
-          // Aggiunge un marker sulla posizione
+          // Add Marker on user position
           new google.maps.Marker({
             position: currentLocation,
             map: this.map,
             title: 'Posizione Attuale',
           });
-
-          // Aggiunge i marker dal JSON
-          this.addMarkers();
+    
+          console.warn(this.markerData)
+          console.log(this.markerData)
 
           // Calcola e visualizza la rotta
-          this.calculateRoute(currentLocation);
+          // this.calculateRoute(currentLocation);
         },
         (error) => console.error('Errore nella geolocalizzazione', error)
       );
@@ -56,14 +77,9 @@ export class MapComponent implements AfterViewInit {
     }
   }
 
-  // Metodo per aggiungere i marker dei cassonetti
+  // Add markers method
   addMarkers() {
-    const elements = (data as any).default;
-
-    // Traccia marker aperto
-    let currentInfoWindow: google.maps.InfoWindow | null = null;
-
-    elements.forEach((item: any) => {
+    this.markerData.forEach((item) => {
       const position = {
         lat: item.location.latitude,
         lng: item.location.longitude,
@@ -75,49 +91,31 @@ export class MapComponent implements AfterViewInit {
         map: this.map!,
         title: item.description,
         icon: {
-          url: `assets/icons/${item.description.toLowerCase()}.png`, // Icona personalizzata in base al nome rifiuto
-          scaledSize: new google.maps.Size(32, 32), // Dimensione icona
+          url: `assets/icons/${item.description.toLowerCase()}.png`,
+          scaledSize: new google.maps.Size(32, 32),
         },
       });
 
-      // Marker info
       const infoWindow = new google.maps.InfoWindow({
         content: `
-        <div style="padding: 10px;">
-          <h3>${item.description}</h3>
-          <p>Livello riempimento: ${item.fill_level}%</p>
-        </div>
-      `,
+          <div style="padding: 10px;">
+            <h3>${item.description}</h3>
+            <p>Livello riempimento: ${item.fill_level}%</p>
+          </div>
+        `,
       });
-
-      // Marker click
+  
       marker.addListener("click", () => {
-        if (currentInfoWindow) {
-          currentInfoWindow.close();
+        if (this.currentInfoWindow) {
+          this.currentInfoWindow.close();
         }
         infoWindow.open(this.map, marker);
-        currentInfoWindow = infoWindow;
+        this.currentInfoWindow = infoWindow;
       });
-
     });
   }
 
-  // Crea l'InfoWindow (card)
-  infoWindow = new google.maps.InfoWindow({
-    content: `
-    <div style="padding: 10px;">
-      <h3>Informazioni Marker</h3>
-      <p>Questa è una card che appare quando clicchi sul marker!</p>
-      <ul>
-        <li>Dettaglio 1</li>
-        <li>Dettaglio 2</li>
-        <li>Dettaglio 3</li>
-      </ul>
-    </div>
-  `,
-  });
-
-  // Metodo per calcolare la rotta
+  // Calculate Route method
   calculateRoute(currentLocation: google.maps.LatLngLiteral) {
     if (!this.map) return;
 
@@ -127,7 +125,7 @@ export class MapComponent implements AfterViewInit {
       suppressMarkers: true,
     });
 
-    // Waypoints dell'indifferenziato per rotta
+    // Waypoints
     const waypoints = [
       { location: { lat: 40.824575, lng: 16.556077 }, stopover: true },
       { location: { lat: 40.829741, lng: 16.544378 }, stopover: true },
@@ -140,7 +138,7 @@ export class MapComponent implements AfterViewInit {
       origin: currentLocation,
       destination: currentLocation,
       travelMode: google.maps.TravelMode.DRIVING,
-      optimizeWaypoints: true, // Flag che ottimizza la rotta
+      optimizeWaypoints: true, // Optimized route
       waypoints: waypoints,
     };
 
@@ -152,4 +150,6 @@ export class MapComponent implements AfterViewInit {
       }
     });
   }
+  
 }
+

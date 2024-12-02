@@ -1,0 +1,53 @@
+import { Injectable } from '@angular/core';
+import axios from 'axios';
+import { BehaviorSubject } from 'rxjs';
+import { Marker } from '../models/marker.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+
+export class ApiService {
+
+  constructor() { }
+
+  private markerData: Marker[] = [];
+
+  // API Testing with JSONBin
+
+  // JSONBin URL
+  private url = "https://api.jsonbin.io/v3/bins/";
+
+  // XMasterKey
+  private apiKey = "JSONBIN_API_KEY";
+
+  // Ottenere un bin (dati da un bin esistente usando l'ID)
+  async getBin(binId: string): Promise<void> {
+    const getUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+    try {
+      const response = await axios.get(getUrl, {
+        headers: {
+          'X-Master-Key': this.apiKey,
+        },
+      });
+      this.markerData = response.data.record as Marker[];
+      this.dataSubject.next(this.markerData);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  // Restituisci
+  getMarkerData(): Marker[] {
+    return this.markerData;
+  }
+
+  // Crea un BehaviorSubject per trasmettere la stringa
+  private dataSubject = new BehaviorSubject<Marker[]>([]);
+  currentData$ = this.dataSubject.asObservable();
+
+  // Metodo per aggiornare il valore della stringa
+  changeData(newData: Marker[]) {
+    this.dataSubject.next(newData);
+  }
+}

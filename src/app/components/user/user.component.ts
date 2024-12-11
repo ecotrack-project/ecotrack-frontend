@@ -1,3 +1,5 @@
+import { ApiService } from "./../../services/api.service";
+import { MapComponent } from "./../map/map.component";
 import { Component, computed, Input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -33,7 +35,12 @@ import { MatTabsModule } from '@angular/material/tabs';
 })
 export class UserComponent {
 
+      // Costruttore
+  constructor(private apiService: ApiService) {}
+
   @Input() logoutCallback!: () => void;
+
+
 
 
   // Logout
@@ -67,8 +74,14 @@ export class UserComponent {
     );
   });
 
+
+  // Update the task
   update(completed: boolean, index?: number) {
+
     this.task.update((task) => {
+
+      this.checkedBins("Plastica");
+
       if (index === undefined) {
         task.completed = completed;
         task.subtasks?.forEach((t) => (t.completed = completed));
@@ -78,6 +91,35 @@ export class UserComponent {
       }
       return { ...task };
     });
+
   }
+
+
+  // chosenTrashType
+  checkedBins(trashType: string) {
+
+    if(trashType === 'Plastica') {
+      console.log(this.apiService.markerData.filter((marker) => marker.trashType === trashType));
+    } else if(trashType === 'Carta') {
+      console.log(this.apiService.markerData.filter((marker) => marker.trashType === trashType));
+    } else if(trashType === 'Vetro') {
+      console.log(this.apiService.markerData.filter((marker) => marker.trashType === trashType));
+    } else if(trashType === 'Umido') {
+      console.log(this.apiService.markerData.filter((marker) => marker.trashType === trashType));
+    } else if(trashType === 'Indifferenziato') {
+      console.log(this.apiService.markerData.filter((marker) => marker.trashType === trashType));
+    } else {
+      console.log(this.apiService.markerData.filter((marker) => marker.trashType));
+    }
+  }
+
+
+
+
+
+
+
+
+
 
 }

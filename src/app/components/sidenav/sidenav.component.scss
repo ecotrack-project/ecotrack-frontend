@@ -3,7 +3,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
   top: 0;
   left: 0;
   height: 100vh;
@@ -13,20 +12,26 @@
   background-color: white;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   z-index: 1000;
-  overflow-y: auto; 
+  overflow-y: auto;
+
+  background-image: url('../../../assets/blur.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 
   #logo {
     margin-top: 30px;
-    margin-bottom: 50px;
-    width: 100%;
-    max-width: 400px;
+    width: calc(100% - 30px);
+    max-width: 350px;
     height: auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    padding: 20px;
+    background-color: white;
+    border-radius: 20px;
   }
-  
+
   #logo img {
     width: 100%;
     height: auto;

@@ -1,4 +1,4 @@
-import { Component, Input, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 // Material
@@ -15,7 +15,8 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 // Validation
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { createEmailFormControl } from '../../utils/validation.utils';
+import { createEmailFormControl, createPasswordFormControl } from '../../utils/validation.utils';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -26,8 +27,6 @@ import { createEmailFormControl } from '../../utils/validation.utils';
     ReactiveFormsModule,
     MatFormFieldModule,
     MatIconModule,
-
-
     MatFormFieldModule,
     MatInputModule,
     ReactiveFormsModule,
@@ -44,16 +43,25 @@ import { createEmailFormControl } from '../../utils/validation.utils';
 
 export class LoginComponent {
 
-  @Input() loginCallback!: () => void;
-
   // Constructor
-  constructor() {}
+  constructor(
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
+  ) {
+    this.authService.errorLogin$.subscribe((error) => {
+      this.errorLogin = error;
+      this.cdr.detectChanges();
+    });
+   }
 
   // Variable
-  isUserLoggedIn: boolean = false;
+  errorLogin: boolean = false;
 
   // Email control
   emailFormControl = createEmailFormControl();
+
+  // Password control
+  passwordFormControl = createPasswordFormControl();
 
   // Hide password
   hide = signal(true);
@@ -66,9 +74,7 @@ export class LoginComponent {
 
   // Login
   doLogin() {
-    if (this.loginCallback) {
-      this.loginCallback();
-    }
+    this.authService.login(this.emailFormControl.value, this.passwordFormControl.value);
   }
 
 }

@@ -4,6 +4,7 @@
     <h1>Login</h1>
 
     <form id="login-form">
+      <p id="errorMessage" [hidden]="!errorLogin">Credenziali errate</p>
       <mat-form-field class="email-form">
         <mat-label>Email</mat-label>
         <input type="email" matInput [formControl]="emailFormControl"
@@ -18,7 +19,7 @@
 
       <mat-form-field class="password-form">
         <mat-label>Password</mat-label>
-        <input matInput [type]="hide() ? 'password' : 'text'" />
+        <input matInput [type]="hide() ? 'password' : 'text'" [formControl]="passwordFormControl"/>
         <button mat-icon-button matSuffix (click)="clickEvent($event)" [attr.aria-label]="'Hide password'"
           [attr.aria-pressed]="hide()">
           <mat-icon>{{hide() ? 'visibility_off' : 'visibility'}}</mat-icon>
